@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 لعبة الرسم</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #1a1a2e;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        h1 { color: #4d96ff; margin-bottom: 30px; }
+        input, button {
+            padding: 12px;
+            margin: 10px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+        }
+        button {
+            background: #4d96ff;
+            color: white;
+            cursor: pointer;
+        }
+        #canvas {
+            background: white;
+            border: 2px solid #333;
+            cursor: crosshair;
+            margin: 20px auto;
+            display: block;
+        }
+        .chat {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة الدخول -->
+    <div id="login">
+        <h1>🎨 لعبة الرسم</h1>
+        <input type="text" id="name" placeholder="اسمك">
+        <br>
+        <button onclick="createRoom()">إنشاء غرفة</button>
+        <button onclick="showJoin()">الانضمام</button>
+        <br>
+        <div id="joinBox" style="display:none;">
+            <input type="text" id="roomCode" placeholder="كود الغرفة">
+            <button onclick="joinRoom()">دخول</button>
+        </div>
+    </div>
+
+    <!-- شاشة اللعبة -->
+    <div id="game" style="display:none;">
+        <h2>🎮 غرفة اللعب</h2>
+        <p>كود الغرفة: <strong id="roomId"></strong></p>
+        <canvas id="canvas" width="600" height="400"></canvas>
+        <br>
+        <button onclick="clearCanvas()">مسح</button>
+        <div class="chat">
+            <div id="chatBox" style="height:100px; overflow-y:auto;"></div>
+            <input type="text" id="msg" placeholder="اكتب رسالة...">
+            <button onclick="sendMsg()">إرسال</button>
+        </div>
+    </div>
+
+    <script>
+        let players = [];
+        
+        function createRoom() {
+            let name = document.getElementById('name').value;
+            if(!name) return alert('أدخل اسمك');
+            
+            let code = 'ROOM' + Math.floor(Math.random() * 10000);
+            
+            document.getElementById('login').style.display = 'none';
+            document.getElementById('game').style.display = 'block';
+            document.getElementById('roomId').textContent = code;
+            
+            players.push({name: name});
+            updatePlayers();
+            
+            alert('كود غرفتك: ' + code + '\nشاركه مع أصدقائك!');
+            
+            // تهيئة الرسم
+            let canvas = document.getElementById('canvas');
+            let ctx = canvas.getContext('2d');
+            canvas.onmousedown = (e) => {
+                ctx.beginPath();
+                ctx.moveTo(e.offsetX, e.offsetY);
+            };
+            canvas.onmousemove = (e) => {
+                if(e.buttons === 1) {
+                    ctx.lineTo(e.offsetX, e.offsetY);
+                    ctx.stroke();
+                }
+            };
+        }
+        
+        function joinRoom() {
+            let name = document.getElementById('name').value;
+            let code = document.getElementById('roomCode').value;
+            
+            if(!name || !code) return alert('أدخل الاسم والكود');
+            
+            document.getElementById('login').style.display = 'none';
+            document.getElementById('game').style.display = 'block';
+            document.getElementById('roomId').textContent = code;
+            
+            players.push({name: name});
+            updatePlayers();
+        }
+        
+        function showJoin() {
+            document.getElementById('joinBox').style.display = 'block';
+        }
+        
+        function clearCanvas() {
+            let ctx = document.getElementById('canvas').getContext('2d');
+            ctx.clearRect(0, 0, 600, 400);
+        }
+        
+        function sendMsg() {
+            let msg = document.getElementById('msg').value;
+            if(!msg) return;
+            
+            let chat = document.getElementById('chatBox');
+            chat.innerHTML += '<div>' + msg + '</div>';
+            chat.scrollTop = chat.scrollHeight;
+            document.getElementById('msg').value = '';
+        }
+        
+        function updatePlayers() {
+            console.log('اللاعبون:', players);
+        }
+    </script>
+</body>
+</html>
